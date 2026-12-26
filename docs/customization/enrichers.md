@@ -85,12 +85,12 @@ export const ENRICHMENT_CATEGORIES: readonly EnrichmentCategoryDef[] = [
     id: 'vehicles',
     label: 'Vehicle Expenses',
     description: 'Add litres, rate and vehicle to fuel and service payments. Receipts are read from your connected email.',
-    icon: 'car', // any lucide icon name, kebab-case: https://lucide.dev/icons
+    icon: 'car', // a name listed in ICONS, see below
   },
 ]
 ```
 
-Then set `category: 'vehicles'` on a provider. The menu, its icon and its switches appear on their own: the API sends the category list and the web app draws it, so **there is no web change**. A category with no provider is not shown.
+Then set `category: 'vehicles'` on a provider. The menu and its switches appear on their own: the API sends the category list and the web app draws it. The one web change is the icon: if its name is not already in `ICONS` in `apps/web/components/enrichment/connector-sections.tsx`, add it there, or the menu shows a plug. A category with no provider is not shown.
 
 (A category's `description` is shown above its providers and says "read from your connected email". If a category's providers use an API, reword it.)
 

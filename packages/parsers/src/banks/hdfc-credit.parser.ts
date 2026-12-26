@@ -1,15 +1,21 @@
 import * as XLSX from 'xlsx'
-import type { BankParser, ParsedTransaction } from '../base.parser.js'
+import {
+  StatementPasswordError,
+  type BankParser,
+  type ParsedTransaction,
+  type ParseOptions,
+} from '../base.parser.js'
 import { createParserLogger } from '../logger.js'
+import { hdfcCreditPdfParser } from './hdfc-credit-pdf.parser.js'
 
 const log = createParserLogger('hdfc_credit')
 
 /**
  * HDFC Bank Credit Card Statement Parser
  *
- * Supported Formats: XLSX, XLS, CSV
+ * Supported Formats: PDF (including password-protected), XLSX, XLS, CSV
  *
- * Header identification:
+ * Header identification (spreadsheet):
  *   Looks for column headers containing:
  *   - "Date & Time" / "Date"
  *   - "Description" / "Particulars" / "Transaction Details"
@@ -29,8 +35,22 @@ export const hdfcCreditParser: BankParser = {
   bankId: 'hdfc_credit',
   displayName: 'HDFC Bank Credit Card',
 
-  parse(buffer: ArrayBuffer): ParsedTransaction[] {
+  async parse(buffer: ArrayBuffer, options?: ParseOptions): Promise<ParsedTransaction[]> {
     log.debug(`Starting parse on buffer of size ${buffer.byteLength} bytes`)
+
+    // Try PDF parser first (skips immediately if not %PDF-; rethrows StatementPasswordError)
+    try {
+      const pdfResults = await hdfcCreditPdfParser.parse(buffer.slice(0), options)
+      if (pdfResults.length > 0) {
+        log.debug(`PDF strategy succeeded with ${pdfResults.length} transactions`)
+        return pdfResults
+      }
+    } catch (error) {
+      if (error instanceof StatementPasswordError) throw error
+      log.warn('PDF strategy failed with error:', error)
+    }
+
+    // Fall back to spreadsheet (XLSX, XLS, CSV)
     try {
       const workbook = XLSX.read(buffer, { type: 'array', cellDates: false })
       log.debug(`Workbook read successfully. Sheets: ${JSON.stringify(workbook.SheetNames)}`)

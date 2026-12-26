@@ -41,7 +41,7 @@ export interface EnrichmentCategoryDef {
   label: string
   /** One or two sentences shown at the top of the menu */
   description: string
-  /** Name of a lucide icon, in kebab-case, e.g. `utensils-crossed`. Browse https://lucide.dev/icons */
+  /** Name of a lucide icon, in kebab-case, e.g. `utensils-crossed`. Must be listed in the web app's `connector-sections.tsx`. */
   icon: string
 }
 

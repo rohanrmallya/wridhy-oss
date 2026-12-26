@@ -1,6 +1,9 @@
 'use client'
 
-import { DynamicIcon, type IconName } from 'lucide-react/dynamic'
+import {
+  Car, Clapperboard, Fuel, Mail, Pill, Plane, Plug, Receipt, ShoppingBag, ShoppingBasket,
+  TrainFront, TrendingUp, UtensilsCrossed, type LucideIcon,
+} from 'lucide-react'
 
 /** The email connector, always first. The others come from the server, one per category. */
 export const GMAIL_SECTION = { id: 'gmail', label: 'Email', icon: 'mail' } as const
@@ -9,16 +12,26 @@ export const GMAIL_SECTION = { id: 'gmail', label: 'Email', icon: 'mail' } as co
 export const INVESTMENTS_SECTION = { id: 'investments', label: 'Investments', icon: 'trending-up' } as const
 
 /**
- * A lucide icon by name, so a category declared on the server needs no web change.
- * An unknown name shows a plug instead of nothing.
+ * The icons a section can name. Listed one by one on purpose: looking any icon up by name
+ * (`lucide-react/dynamic`) makes the dev server compile every lucide icon on every page.
  */
+const ICONS: Record<string, LucideIcon> = {
+  car: Car,
+  clapperboard: Clapperboard,
+  fuel: Fuel,
+  mail: Mail,
+  pill: Pill,
+  plane: Plane,
+  receipt: Receipt,
+  'shopping-bag': ShoppingBag,
+  'shopping-basket': ShoppingBasket,
+  'train-front': TrainFront,
+  'trending-up': TrendingUp,
+  'utensils-crossed': UtensilsCrossed,
+}
+
+/** A section's icon. A name that is not listed above shows a plug. */
 export function ConnectorIcon({ name, size = 14, className }: { name: string; size?: number; className?: string }) {
-  return (
-    <DynamicIcon
-      name={name as IconName}
-      size={size}
-      className={className}
-      fallback={() => <span style={{ width: size, height: size }} className={className} />}
-    />
-  )
+  const Icon = ICONS[name] ?? Plug
+  return <Icon size={size} className={className} />
 }
